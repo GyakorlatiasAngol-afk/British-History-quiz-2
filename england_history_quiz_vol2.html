@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The England History Quiz — Volume II</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #0d0d1a;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .page-bg { position: fixed; inset: 0; background: #0d0d1a; z-index: -2; }
+  .page-pattern {
+    position: fixed; inset: 0; z-index: -1; opacity: 0.04;
+    background-image:
+      repeating-linear-gradient(0deg, #C8102E 0 2px, transparent 2px 60px),
+      repeating-linear-gradient(90deg, #C8102E 0 2px, transparent 2px 60px);
+  }
+
+  .wrap { width: 100%; max-width: 700px; }
+
+  .banner {
+    background: #12122a;
+    border-radius: 20px;
+    padding: 2.5rem 2rem 2rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #2a2a4a;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+  .banner::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: repeating-linear-gradient(90deg,#C8102E 0 33.33%,#fff 33.33% 66.66%,#012169 66.66% 100%);
+  }
+
+  .crest { display: flex; justify-content: center; margin-bottom: 1.25rem; }
+
+  .banner-title {
+    font-family: 'Palatino Linotype', Palatino, Georgia, serif;
+    font-size: 30px; font-weight: normal; color: #F5E6C8;
+    letter-spacing: 1px; line-height: 1.2; margin-bottom: 6px;
+  }
+  .banner-vol {
+    font-family: Arial, sans-serif; font-size: 11px;
+    color: #C8102E; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .banner-rule { width: 60px; height: 2px; background: #C8102E; margin: 10px auto; }
+  .banner-sub {
+    font-family: Arial, sans-serif; font-size: 11px;
+    color: #7a6f80; letter-spacing: 2px; text-transform: uppercase;
+  }
+  .banner-count {
+    display: inline-block; margin-top: 12px;
+    font-family: Arial, sans-serif; font-size: 11px;
+    color: #4a4a6a; background: #1a1a35;
+    border: 1px solid #2a2a4a; border-radius: 99px;
+    padding: 4px 14px; letter-spacing: 0.5px;
+  }
+
+  .dots-row { display: flex; justify-content: center; gap: 5px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #2a2a4a; border: 1px solid #3a3a5a; transition: all .3s;
+  }
+  .dot.correct  { background: #3B6D11; border-color: #639922; }
+  .dot.wrong    { background: #A32D2D; border-color: #E24B4A; }
+  .dot.current  { border: 2px solid #C8102E; background: #1e1e35; }
+
+  .prog-wrap { background: #1e1e35; border-radius: 99px; height: 4px; margin-bottom: 6px; }
+  .prog-fill { height: 4px; border-radius: 99px; background: #C8102E; transition: width .5s ease; }
+  .prog-label {
+    font-family: Arial, sans-serif; font-size: 11px; color: #5a5a7a;
+    text-align: right; margin-bottom: 1.25rem; letter-spacing: 0.3px;
+  }
+
+  .q-card {
+    background: #12122a; border: 1px solid #2a2a4a;
+    border-top: 3px solid #012169; border-radius: 16px;
+    padding: 1.75rem; margin-bottom: 1rem;
+  }
+
+  .era-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .era-badge {
+    font-family: Arial, sans-serif; font-size: 10px; font-weight: bold;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 99px;
+    background: #2a1a0a; color: #F5C875; border: 1px solid #633806;
+  }
+  .diff-badge {
+    font-family: Arial, sans-serif; font-size: 10px;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 99px;
+  }
+  .diff-easy   { background: #0f2a0f; color: #97C459; border: 1px solid #3B6D11; }
+  .diff-medium { background: #2a1a0a; color: #EF9F27; border: 1px solid #854F0B; }
+  .diff-hard   { background: #2a0f0f; color: #F09595; border: 1px solid #A32D2D; }
+
+  .q-num  { font-family: Arial, sans-serif; font-size: 12px; color: #4a4a6a; }
+  .q-year { font-family: Arial, sans-serif; font-size: 11px; color: #4a4a6a; margin-left: auto; letter-spacing: 0.5px; }
+
+  .q-text { font-size: 19px; color: #E8D5B0; line-height: 1.55; font-weight: normal; }
+
+  .opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1.5rem; }
+  @media (max-width: 480px) { .opts-grid { grid-template-columns: 1fr; } }
+
+  .opt-btn {
+    background: #1a1a35; border: 1px solid #2e2e50;
+    border-radius: 10px; padding: 0.8rem 1rem;
+    font-family: Arial, sans-serif; font-size: 13px; color: #c0b8d0;
+    cursor: pointer; text-align: left; line-height: 1.45;
+    transition: all .18s; display: flex; align-items: flex-start; gap: 10px;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: #012169; background: #1e1e40; color: #E8D5B0; }
+  .opt-letter {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 22px; border-radius: 50%;
+    border: 1px solid #3e3e60; font-size: 11px; font-weight: bold;
+    color: #6a6a8a; flex-shrink: 0; margin-top: 1px; transition: all .18s;
+  }
+  .opt-btn:hover:not(:disabled) .opt-letter { border-color: #012169; color: #85B7EB; }
+  .opt-btn.reveal  { background: #0f2a0f; border-color: #3B6D11; color: #C0DD97; }
+  .opt-btn.reveal .opt-letter { background: #3B6D11; color: #EAF3DE; border-color: #3B6D11; }
+  .opt-btn.wrong   { background: #2a0f0f; border-color: #A32D2D; color: #F09595; }
+  .opt-btn.wrong .opt-letter { background: #A32D2D; color: #FCEBEB; border-color: #A32D2D; }
+
+  .feedback {
+    margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 10px;
+    font-family: Arial, sans-serif; font-size: 13px; line-height: 1.65;
+  }
+  .feedback.correct { background: #0f2a0f; color: #C0DD97; border: 1px solid #3B6D11; }
+  .feedback.wrong   { background: #2a0f0f; color: #F09595; border: 1px solid #A32D2D; }
+  .feedback-head { font-weight: bold; margin-bottom: 4px; }
+
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; }
+  .score-lbl { font-family: Arial, sans-serif; font-size: 12px; color: #4a4a6a; }
+  .score-lbl strong { color: #E8D5B0; }
+  .next-btn {
+    background: #012169; color: #E8D5B0; border: none;
+    border-radius: 8px; padding: 10px 24px;
+    font-family: Arial, sans-serif; font-size: 13px;
+    cursor: pointer; letter-spacing: 0.3px; transition: background .2s;
+  }
+  .next-btn:hover { background: #C8102E; }
+  .next-btn:disabled { opacity: .3; cursor: not-allowed; background: #012169; }
+
+  /* Results */
+  .results-card { background: #12122a; border: 1px solid #2a2a4a; border-radius: 20px; overflow: hidden; }
+  .res-top {
+    background: #0a0a1a; padding: 2.5rem 2rem; text-align: center;
+    border-bottom: 1px solid #2a2a4a; position: relative;
+  }
+  .res-top::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: repeating-linear-gradient(90deg,#C8102E 0 33%,#fff 33% 66%,#012169 66% 100%);
+  }
+  .res-crown { display: flex; justify-content: center; margin-bottom: 1rem; }
+  .res-score {
+    font-family: 'Palatino Linotype', Palatino, Georgia, serif;
+    font-size: 60px; color: #F5E6C8; line-height: 1; font-weight: normal;
+  }
+  .res-pct {
+    font-family: Arial, sans-serif; font-size: 12px; color: #5a4a6a;
+    letter-spacing: 2px; text-transform: uppercase; margin-top: 6px;
+  }
+  .res-body { padding: 1.75rem; }
+  .medals-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+  .medal { background: #1a1a35; border-radius: 10px; padding: 1rem; text-align: center; border: 1px solid #2a2a4a; }
+  .medal-num { font-family: Georgia, serif; font-size: 28px; font-weight: normal; }
+  .medal-num.c { color: #639922; }
+  .medal-num.w { color: #E24B4A; }
+  .medal-num.p { color: #F5C875; }
+  .medal-lbl { font-family: Arial, sans-serif; font-size: 10px; color: #4a4a6a; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+
+  .res-bar-wrap { margin-bottom: 1.5rem; }
+  .res-bar-bg { background: #1a1a35; border-radius: 99px; height: 8px; }
+  .res-bar-fill { height: 8px; border-radius: 99px; background: #C8102E; transition: width 1.2s ease; }
+  .res-bar-labels { display: flex; justify-content: space-between; font-family: Arial, sans-serif; font-size: 11px; color: #4a4a6a; margin-top: 5px; }
+
+  .res-title { font-family: 'Palatino Linotype', Palatino, Georgia, serif; font-size: 22px; color: #F5E6C8; text-align: center; margin-bottom: 8px; font-weight: normal; }
+  .res-sub { font-family: Arial, sans-serif; font-size: 13px; color: #7a6f80; text-align: center; line-height: 1.7; margin-bottom: 1.5rem; max-width: 460px; margin-left: auto; margin-right: auto; }
+
+  .res-breakdown { margin-bottom: 1.5rem; }
+  .res-breakdown-title { font-family: Arial, sans-serif; font-size: 11px; color: #4a4a6a; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+  .era-score-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+  .era-score-name { font-family: Arial, sans-serif; font-size: 12px; color: #7a6f80; min-width: 120px; }
+  .era-score-bar-bg { flex: 1; background: #1a1a35; border-radius: 99px; height: 5px; }
+  .era-score-bar-fill { height: 5px; border-radius: 99px; background: #C8102E; }
+  .era-score-val { font-family: Arial, sans-serif; font-size: 11px; color: #5a5a7a; min-width: 30px; text-align: right; }
+
+  .restart-btn {
+    display: block; width: 100%; background: #C8102E; color: #F5E6C8;
+    border: none; border-radius: 10px; padding: 13px;
+    font-family: Arial, sans-serif; font-size: 14px; cursor: pointer;
+    letter-spacing: 0.5px; transition: background .2s;
+  }
+  .restart-btn:hover { background: #012169; }
+
+  .footer { text-align: center; margin-top: 1.5rem; font-family: Arial, sans-serif; font-size: 11px; color: #3a3a5a; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+<div class="page-bg"></div>
+<div class="page-pattern"></div>
+
+<div class="wrap">
+  <div class="banner">
+    <div class="crest">
+      <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="29" y="6" width="14" height="60" fill="#C8102E"/>
+        <rect x="6" y="29" width="60" height="14" fill="#C8102E"/>
+        <rect x="33" y="6" width="6" height="60" fill="#F5E6C8"/>
+        <rect x="6" y="33" width="60" height="6" fill="#F5E6C8"/>
+        <polygon points="36,1 40,13 32,13" fill="#F5E6C8"/>
+        <polygon points="36,71 40,59 32,59" fill="#F5E6C8"/>
+        <circle cx="36" cy="36" r="9" fill="#012169" stroke="#F5E6C8" stroke-width="1.5"/>
+        <circle cx="36" cy="36" r="4" fill="#C8102E"/>
+        <circle cx="36" cy="29" r="2" fill="#F5E6C8"/>
+        <circle cx="29" cy="36" r="2" fill="#F5E6C8"/>
+        <circle cx="43" cy="36" r="2" fill="#F5E6C8"/>
+        <circle cx="36" cy="43" r="2" fill="#F5E6C8"/>
+      </svg>
+    </div>
+    <div class="banner-vol">Volume II</div>
+    <h1 class="banner-title">The England History Quiz</h1>
+    <div class="banner-rule"></div>
+    <div class="banner-sub">From Stonehenge to the Space Age</div>
+    <div class="banner-count">15 questions &nbsp;&middot;&nbsp; Three difficulty levels</div>
+  </div>
+
+  <div id="app"></div>
+
+  <div class="footer">Dieu et mon droit &nbsp;&middot;&nbsp; Volume II</div>
+</div>
+
+<script>
+const QS = [
+  {
+    era:"Ancient & Roman", year:"43–410 AD", diff:"easy",
+    q:"Which Roman emperor personally led the invasion of Britain in 43 AD, establishing it as a Roman province?",
+    opts:["Julius Caesar","Augustus","Claudius","Hadrian"],
+    a:2,
+    fb:"Emperor Claudius led the invasion personally, though only stayed in Britain for 16 days. Julius Caesar had raided Britain in 55 and 54 BC but never established a permanent presence."
+  },
+  {
+    era:"Ancient & Roman", year:"122 AD", diff:"medium",
+    q:"Hadrian's Wall, stretching 73 miles across northern England, was built primarily to do what?",
+    opts:["Collect tolls from traders","Mark and control the northern frontier","Keep out Scottish weather","Prevent Roman deserters fleeing north"],
+    a:1,
+    fb:"Hadrian's Wall defined the northern limit of Roman Britain, controlling movement and projecting Roman power. Begun in 122 AD under Emperor Hadrian, it took around six years to build and remains the most impressive Roman ruin in Britain."
+  },
+  {
+    era:"Viking Age", year:"793 AD", diff:"easy",
+    q:"The Viking Age in England is traditionally said to have begun with the raid on which famous monastery in 793 AD?",
+    opts:["Canterbury Cathedral","Westminster Abbey","Lindisfarne Priory","Glastonbury Abbey"],
+    a:2,
+    fb:"The raid on Lindisfarne — a holy island off the Northumberland coast — shocked the Christian world. The scholar Alcuin wrote that such horror had never been seen before. It marked the beginning of nearly 300 years of Viking activity in England."
+  },
+  {
+    era:"Norman Conquest", year:"1086", diff:"medium",
+    q:"William the Conqueror commissioned the Domesday Book in 1086. What was its primary purpose?",
+    opts:["To record England's history for posterity","To assess land and wealth for taxation","To catalogue the saints of the Church","To map roads and rivers"],
+    a:1,
+    fb:"The Domesday Book was a comprehensive survey of landholding and resources across England — an extraordinary administrative achievement. Its name came from people comparing it to the Day of Judgement: there was no appeal against its findings."
+  },
+  {
+    era:"Medieval", year:"1170", diff:"medium",
+    q:"Which Archbishop of Canterbury was murdered in his own cathedral in 1170, allegedly at the instigation of Henry II?",
+    opts:["Anselm of Canterbury","Thomas Becket","Stephen Langton","Reginald Pole"],
+    a:1,
+    fb:"Thomas Becket was slain by four knights who believed they were acting on Henry II's words: 'Will no one rid me of this turbulent priest?' Henry later did public penance. Becket was canonised just two years after his death."
+  },
+  {
+    era:"Hundred Years' War", year:"1415", diff:"easy",
+    q:"At which battle did Henry V's outnumbered English army defeat a much larger French force, immortalised by Shakespeare?",
+    opts:["Crécy","Poitiers","Agincourt","Flodden"],
+    a:2,
+    fb:"Agincourt (1415) was a stunning English victory against overwhelming odds — perhaps 6,000 against 20,000. Henry V's longbowmen devastated the French cavalry. Shakespeare's Henry V ('we few, we happy few') made it legendary."
+  },
+  {
+    era:"Wars of the Roses", year:"1455–1485", diff:"medium",
+    q:"The Wars of the Roses were fought between which two rival branches of the royal House of Plantagenet?",
+    opts:["York and Lancaster","Tudor and Stuart","Wessex and Mercia","Gloucester and Norfolk"],
+    a:0,
+    fb:"The Yorkists (white rose) and Lancastrians (red rose) fought a series of civil wars over the English throne. The conflict ended when Henry Tudor — Lancastrian — defeated Richard III at Bosworth Field in 1485 and married a Yorkist princess, uniting the two claims."
+  },
+  {
+    era:"Tudors", year:"1535", diff:"hard",
+    q:"Which Lord Chancellor of England was executed in 1535 for refusing to swear the Oath of Supremacy recognising Henry VIII as head of the Church?",
+    opts:["Thomas Cromwell","Cardinal Wolsey","Thomas More","Thomas Cranmer"],
+    a:2,
+    fb:"Sir Thomas More — author of Utopia and a man of deep Catholic faith — refused to recognise Henry VIII's break with Rome. He was beheaded on Tower Hill. Pope John Paul II declared him patron saint of politicians in 2000."
+  },
+  {
+    era:"Elizabethan", year:"1577–1580", diff:"medium",
+    q:"Which English privateer became the second person to circumnavigate the globe, completing the voyage in 1580?",
+    opts:["Walter Raleigh","John Hawkins","Francis Drake","Martin Frobisher"],
+    a:2,
+    fb:"Francis Drake's circumnavigation aboard the Golden Hinde took nearly three years. Elizabeth I knighted him on the deck of his ship at Deptford. The Spanish called him 'El Draco' — the Dragon — and considered him a pirate."
+  },
+  {
+    era:"Stuart", year:"1605", diff:"easy",
+    q:"Guy Fawkes and his co-conspirators planned to blow up which building in the Gunpowder Plot of 1605?",
+    opts:["Buckingham Palace","The Tower of London","The Houses of Parliament","St Paul's Cathedral"],
+    a:2,
+    fb:"The Gunpowder Plot aimed to assassinate King James I by detonating 36 barrels of gunpowder beneath the House of Lords. Fawkes was caught in the act and executed. Bonfire Night on 5 November still commemorates the plot's failure."
+  },
+  {
+    era:"Georgian", year:"1707", diff:"hard",
+    q:"The Acts of Union in 1707 united the Kingdom of England with which other kingdom to form Great Britain?",
+    opts:["Ireland","Wales","Scotland","Hanover"],
+    a:2,
+    fb:"The Acts of Union merged the Kingdom of England (which included Wales) with the Kingdom of Scotland, creating the Kingdom of Great Britain. Scotland retained its own legal and religious systems — a compromise that still shapes British identity today."
+  },
+  {
+    era:"Industrial Revolution", year:"1769", diff:"medium",
+    q:"Which Scottish inventor dramatically improved the steam engine in 1769, helping ignite the Industrial Revolution?",
+    opts:["George Stephenson","Richard Arkwright","James Watt","Isambard Kingdom Brunel"],
+    a:2,
+    fb:"James Watt's separate condenser made the steam engine vastly more efficient and practical. His partnership with Matthew Boulton in Birmingham turned it into a commercial success. The unit of power — the watt — is named in his honour."
+  },
+  {
+    era:"Victorian", year:"1851", diff:"medium",
+    q:"Prince Albert organised which landmark event in 1851, held in a vast glass structure in Hyde Park, to celebrate industrial achievement?",
+    opts:["The Great Reform Act","The Great Exhibition","The Crystal Palace Races","The London World Fair"],
+    a:1,
+    fb:"The Great Exhibition of 1851 was housed in the 'Crystal Palace' — an enormous prefabricated iron and glass structure. Over six million people visited. It showcased Britain's industrial supremacy and generated profit that funded the V&A, Science and Natural History museums."
+  },
+  {
+    era:"World War I", year:"1916", diff:"hard",
+    q:"The Battle of the Somme in 1916 saw over 57,000 British casualties on its first day alone. Which general commanded the British forces?",
+    opts:["Sir John French","Lord Kitchener","Sir Douglas Haig","Sir Edmund Allenby"],
+    a:2,
+    fb:"Field Marshal Sir Douglas Haig commanded the British forces at the Somme. The battle became a byword for the senseless slaughter of the Western Front, though historians still debate its strategic value. Total Allied casualties exceeded 600,000."
+  },
+  {
+    era:"Post-War", year:"1948", diff:"medium",
+    q:"The National Health Service — a cornerstone of modern British life — was founded in 1948 under which minister?",
+    opts:["Clement Attlee","Ernest Bevin","Aneurin Bevan","Hugh Dalton"],
+    a:2,
+    fb:"Aneurin 'Nye' Bevan, the Welsh Labour MP, drove the creation of the NHS despite fierce opposition from the British Medical Association. On 5 July 1948, it became the world's first universal healthcare system, free at the point of need."
+  }
+];
+
+const L = ['A','B','C','D'];
+let cur=0, sel=null, ans=[], score=0;
+
+function render(){
+  const app = document.getElementById('app');
+  if(cur >= QS.length){ showResults(app); return; }
+  const q = QS[cur];
+  const done = ans[cur] !== undefined;
+  const pct = Math.round((cur / QS.length) * 100);
+
+  const dots = QS.map((_,i) => {
+    let c = 'dot';
+    if(i===cur) c += ' current';
+    else if(ans[i]===true) c += ' correct';
+    else if(ans[i]===false) c += ' wrong';
+    return `<div class="${c}"></div>`;
+  }).join('');
+
+  const opts = q.opts.map((o,i) => {
+    let c = 'opt-btn';
+    if(done){
+      if(i===q.a) c += ' reveal';
+      else if(i===sel && sel!==q.a) c += ' wrong';
+    }
+    return `<button class="${c}" onclick="pick(${i})" ${done?'disabled':''}><span class="opt-letter">${L[i]}</span>${o}</button>`;
+  }).join('');
+
+  let fb = '';
+  if(done){
+    const ok = ans[cur];
+    fb = `<div class="feedback ${ok?'correct':'wrong'}">
+      <div class="feedback-head">${ok?'&#10003; Correct!':'&#10007; Not quite.'}</div>
+      ${q.fb}
+    </div>`;
+  }
+
+  const diffCls = {easy:'diff-easy', medium:'diff-medium', hard:'diff-hard'}[q.diff];
+  const diffLabel = {easy:'Easy', medium:'Medium', hard:'Hard'}[q.diff];
+
+  app.innerHTML = `
+    <div class="dots-row">${dots}</div>
+    <div class="prog-wrap"><div class="prog-fill" style="width:${pct}%"></div></div>
+    <div class="prog-label">Question ${cur+1} of ${QS.length}</div>
+    <div class="q-card">
+      <div class="era-row">
+        <span class="era-badge">${q.era}</span>
+        <span class="diff-badge ${diffCls}">${diffLabel}</span>
+        <span class="q-num">Q${cur+1}</span>
+        <span class="q-year">${q.year}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts-grid">${opts}</div>
+      ${fb}
+    </div>
+    <div class="nav-row">
+      <span class="score-lbl">Score: <strong>${score}</strong> / ${Object.keys(ans).length}</span>
+      <button class="next-btn" onclick="nextQ()" ${!done?'disabled':''}>
+        ${cur < QS.length-1 ? 'Next question &rarr;' : 'See results &rarr;'}
+      </button>
+    </div>`;
+}
+
+function pick(i){
+  if(ans[cur]!==undefined) return;
+  sel = i;
+  const ok = i === QS[cur].a;
+  ans[cur] = ok;
+  if(ok) score++;
+  render();
+}
+
+function nextQ(){
+  if(ans[cur]===undefined) return;
+  cur++; sel=null; render();
+}
+
+function restart(){ cur=0; sel=null; ans=[]; score=0; render(); }
+
+function showResults(app){
+  const total = QS.length;
+  const pct = Math.round((score / total) * 100);
+  const wrong = total - score;
+
+  const eraMap = {};
+  QS.forEach((q,i) => {
+    if(!eraMap[q.era]) eraMap[q.era] = {total:0, correct:0};
+    eraMap[q.era].total++;
+    if(ans[i]===true) eraMap[q.era].correct++;
+  });
+
+  const eraRows = Object.entries(eraMap).map(([era, d]) => {
+    const ep = Math.round((d.correct/d.total)*100);
+    return `<div class="era-score-row">
+      <span class="era-score-name">${era}</span>
+      <div class="era-score-bar-bg"><div class="era-score-bar-fill" style="width:${ep}%"></div></div>
+      <span class="era-score-val">${d.correct}/${d.total}</span>
+    </div>`;
+  }).join('');
+
+  let title, sub;
+  if(pct===100){ title="A master of English history!"; sub="Flawless across 15 centuries — from Roman legions to the NHS. Quite remarkable. Have you considered a chair at Oxford?";}
+  else if(pct>=86){ title="Outstanding scholarship!"; sub="You know England's story with impressive depth, from ancient times to the modern era. Only the hardest questions gave you pause.";}
+  else if(pct>=66){ title="A fine historian!"; sub="A strong performance across the ages. A few gaps remain, but your knowledge of England's great sweep of history is commendable.";}
+  else if(pct>=46){ title="Room to grow!"; sub="England has 2,000 years of history to explore — you've made a solid start. Revisit the eras where you stumbled and try again.";}
+  else{ title="The adventure begins!"; sub="Every great historian starts somewhere. England's story — from Caesar to Churchill — is endlessly fascinating. Give it another go!";}
+
+  app.innerHTML = `
+    <div class="results-card">
+      <div class="res-top">
+        <div class="res-crown">
+          <svg width="60" height="54" viewBox="0 0 60 54" fill="none">
+            <polygon points="4,48 15,20 30,35 45,20 56,48" fill="#C8102E" stroke="#F5E6C8" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="4" y="48" width="52" height="5" rx="2.5" fill="#F5E6C8"/>
+            <circle cx="4"  cy="20" r="4.5" fill="#F5E6C8"/>
+            <circle cx="30" cy="11" r="4.5" fill="#F5E6C8"/>
+            <circle cx="56" cy="20" r="4.5" fill="#F5E6C8"/>
+          </svg>
+        </div>
+        <div class="res-score">${score} / ${total}</div>
+        <div class="res-pct">${pct}% correct</div>
+      </div>
+      <div class="res-body">
+        <div class="medals-grid">
+          <div class="medal"><div class="medal-num c">${score}</div><div class="medal-lbl">Correct</div></div>
+          <div class="medal"><div class="medal-num w">${wrong}</div><div class="medal-lbl">Incorrect</div></div>
+          <div class="medal"><div class="medal-num p">${pct}%</div><div class="medal-lbl">Score</div></div>
+        </div>
+        <div class="res-bar-wrap">
+          <div class="res-bar-bg"><div class="res-bar-fill" id="rbar" style="width:0%"></div></div>
+          <div class="res-bar-labels"><span>0%</span><span>100%</span></div>
+        </div>
+        <div class="res-breakdown">
+          <div class="res-breakdown-title">Performance by era</div>
+          ${eraRows}
+        </div>
+        <div class="res-title">${title}</div>
+        <div class="res-sub">${sub}</div>
+        <button class="restart-btn" onclick="restart()">Take the quiz again</button>
+      </div>
+    </div>`;
+  setTimeout(()=>{ const el=document.getElementById('rbar'); if(el) el.style.width=pct+'%'; }, 150);
+}
+
+render();
+</script>
+</body>
+</html>
